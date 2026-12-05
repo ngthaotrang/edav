@@ -4,12 +4,21 @@ const TOPICS = {
   hist: 'Histograms & Bins', box: 'Boxplots, Quantiles & Outliers', gg: 'Grammar of Graphics / ggplot2',
   norm: 'QQ Plots, Normality & Stem-and-Leaf', dens: 'Density Curves & Ridgelines', cat: 'Categorical Data & Bar Charts',
   scat: 'Scatterplots & 2D Density', facet: 'Faceting & Reshaping (pivot_longer)', na: 'Missing Data', eda: 'EDA & Perception',
+  alluvial: 'Alluvial Plots (ggalluvial)', color: 'Color & Palettes', biplot: 'Biplots & PCA', spatial: 'Spatial Data & Maps',
+  ts: 'Time Series & Dates', logit: 'Logistic Regression', pdp: 'PDP & ICE Plots', shap: 'Shapley Values (SHAP)',
 };
-const EXAM_MIX = { mosaic: 6, pcp: 4, hist: 4, box: 4, gg: 4, norm: 3, dens: 2, cat: 2, scat: 2, na: 1, facet: 1 };
+const SECOND_HALF = ['alluvial', 'color', 'biplot', 'spatial', 'ts', 'logit', 'pdp', 'shap'];
+// Final: cumulative but "weighted toward the second half of the course" (Prof. Robbins on Ed, 11/23). 33 questions, like the midterm.
+const EXAM_MIX = { alluvial: 3, color: 3, biplot: 3, spatial: 3, ts: 3, na: 2, logit: 2, pdp: 3, shap: 3,
+  mosaic: 2, pcp: 1, hist: 1, box: 1, gg: 1, norm: 1, scat: 1 };
 BANK.forEach((b, i) => b.id = 'b' + i);
 SAMPLE.forEach(s => { s.id = 's' + s.n; s.s = 'Sample Midterm Q' + s.n; s.fx = true; });
+MIDB.forEach(m => { m.id = 'm' + m.n; m.s = `Your midterm Q${m.n} · you answered ${m.yours}`; m.fx = true; });
 const STORE = 'edavMidterm.v1';
 const S = Object.assign({ stats: {}, missed: [], topics: Object.keys(TOPICS), gen: true, weak: false, seen: [] }, JSON.parse(localStorage.getItem(STORE) || '{}'));
+// Turn on topics added since this browser last saved its topic list (the final-exam topics).
+{ const known = S.known || ['mosaic', 'pcp', 'hist', 'box', 'gg', 'norm', 'dens', 'cat', 'scat', 'facet', 'na', 'eda'];
+  Object.keys(TOPICS).forEach(t => { if (!known.includes(t) && !S.topics.includes(t)) S.topics.push(t); }); S.known = Object.keys(TOPICS); }
 const save = () => localStorage.setItem(STORE, JSON.stringify(S));
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const LET = ['A', 'B', 'C', 'D', 'E'];
@@ -30,7 +39,7 @@ function instance(q) {
   o.c = idx.map(i => q.c[i]); o.a = idx.indexOf(q.a); return o;
 }
 const figHTML = q => q.fig ? (IMG[q.fig] ? `<figure class="fig"><img src="${IMG[q.fig]}" alt="figure for question"></figure>` : q.fig) : '';
-const fromKey = key => key.startsWith('g:') ? makeGen(key.slice(2)) : key.startsWith('s') ? SAMPLE.find(s => s.id === key) : BANK.find(b => b.id === key);
+const fromKey = key => key.startsWith('g:') ? makeGen(key.slice(2)) : key.startsWith('s') ? SAMPLE.find(s => s.id === key) : key.startsWith('m') ? MIDB.find(m => m.id === key) : BANK.find(b => b.id === key);
 
 // ───────────── picking questions ─────────────
 function pickPractice() {
@@ -125,10 +134,10 @@ function buildMock() {
 }
 function startExam(kind) {
   E.kind = kind; E.submitted = false; clearInterval(E.timer);
-  E.qs = (kind === 'sample' ? SAMPLE : buildMock()).map(instance); E.ans = E.qs.map(() => null);
-  const timed = kind === 'mock' || $('#sample-timer').checked;
+  E.qs = (kind === 'sample' ? SAMPLE : kind === 'mymid' ? MIDB : buildMock()).map(instance); E.ans = E.qs.map(() => null);
+  const timed = kind === 'mock' || (kind === 'sample' && $('#sample-timer').checked);
   const host = $(`#${kind}-body`);
-  host.innerHTML = `<div class="examhead"><div><b>${kind === 'mock' ? 'Mock Midterm' : 'Sample Midterm (Prof. Robbins)'}</b> · ${E.qs.length} questions · closed book</div><div class="timer" id="${kind}-timer">${timed ? '75:00' : 'untimed'}</div><div class="progress" id="${kind}-prog">0/${E.qs.length} answered</div></div>` +
+  host.innerHTML = `<div class="examhead"><div><b>${kind === 'mock' ? 'Mock Final' : kind === 'mymid' ? 'Your Midterm: the questions you missed' : 'Sample Midterm (Prof. Robbins)'}</b> · ${E.qs.length} questions · closed book</div><div class="timer" id="${kind}-timer">${timed ? '75:00' : 'untimed'}</div><div class="progress" id="${kind}-prog">0/${E.qs.length} answered</div></div>` +
     E.qs.map((q, i) => cardHTML(q, i + 1)).join('') +
     `<div class="submitbar"><button class="btn primary" id="${kind}-submit">Submit & grade</button></div><div id="${kind}-result"></div>`;
   $$('.card', host).forEach((card, i) => {
@@ -200,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#none').onclick = () => { S.topics = []; save(); renderSidebar(); };
   $('#mock-start').onclick = () => startExam('mock');
   $('#sample-start').onclick = () => startExam('sample');
+  $('#mymid-start').onclick = () => startExam('mymid');
   $('#reset').onclick = () => { if (confirm('Reset all stats and missed questions?')) { S.stats = {}; S.missed = []; save(); renderSidebar(); } };
   document.addEventListener('keydown', e => {
     if ($('#view-practice').hidden || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
@@ -207,8 +217,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (m != null && P.q && !P.done && P.q.type !== 'fill') { answerPractice(m); e.preventDefault(); }
     else if (k === 'enter' || k === 'n' || k === 'arrowright') { onNext(); e.preventDefault(); }
   });
-  $('#bankinfo').textContent = `${BANK.length} written questions · ${GEN_KEYS.length} randomized generators · ${SAMPLE.length} sample-midterm questions`;
-  const days = Math.ceil((new Date('2026-10-20T16:10:00') - new Date()) / 864e5);
-  $('#countdown').textContent = days > 1 ? `Midterm in ${days} days · Tue Oct 20, in class` : days === 1 ? 'Midterm is tomorrow · Tue Oct 20, in class' : 'Midterm: Tue Oct 20, in class';
+  const nNew = BANK.filter(b => SECOND_HALF.includes(b.t)).length;
+  $('#bankinfo').textContent = `${BANK.length} written questions (${nNew} on post-midterm topics) · ${GEN_KEYS.length} randomized generators · ${SAMPLE.length} sample-midterm questions`;
+  const days = Math.ceil((new Date('2026-12-10T16:10:00') - new Date()) / 864e5);
+  $('#countdown').textContent = days > 1 ? `Final in ${days} days · Thu Dec 10, in class` : days === 1 ? 'Final is tomorrow · Thu Dec 10, in class' : 'Final: Thu Dec 10, in class';
   renderSidebar(); show('practice');
 });

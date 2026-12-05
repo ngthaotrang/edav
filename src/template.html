@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDAV Midterm Trainer · STAT GR5702</title>
+<title>EDAV Final Trainer · STAT GR5702</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--mute:#5f6b7a;--line:#dfe3ea;--grid:#e9edf2;--acc:#1f5fbf;--acc-soft:#e8f0fc;--ok:#1a7f4b;--ok-soft:#e5f5ec;--no:#b42318;--no-soft:#fdecea;--warn:#a15c00;--bar:#c9d3e0;--panel:#fbfcfd;--code:#f1f3f6}
 @media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b1f27;--fg:#e6e9ef;--mute:#9aa4b2;--line:#2c323d;--grid:#262c36;--acc:#6ea8ff;--acc-soft:#1d2a40;--ok:#4cc38a;--ok-soft:#173326;--no:#ff7b72;--no-soft:#3a1d1d;--warn:#e3a33b;--bar:#4a5568;--panel:#1f242d;--code:#242a34}}
@@ -101,6 +101,7 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
 .cheat{columns:2 380px;column-gap:20px}
 .cheat section{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 16px}
 .cheat h3{margin:0 0 6px;font-size:15px;color:var(--acc)}
+.cheat-divider{column-span:all;font-size:16px;margin:4px 0 12px;color:var(--mute)}
 .cheat ul{margin:0;padding-left:18px}.cheat li{margin:3px 0;font-size:14px}
 /* Keep long question content inside its grid/flex column. */
 .layout > *, .qtext, .otx, .tpn{min-width:0}
@@ -139,11 +140,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="brand"><h1>EDAV Midterm Trainer</h1><div class="sub">STAT GR5702 · Exploratory Data Analysis &amp; Visualization · Prof. Joyce Robbins · Fall 2026</div><span id="countdown"></span></div>
+  <div class="brand"><h1>EDAV Final Trainer</h1><div class="sub">STAT GR5702 · Exploratory Data Analysis &amp; Visualization · Prof. Joyce Robbins · Fall 2026</div><span id="countdown"></span></div>
   <nav>
     <button class="tab" data-tab="practice">Practice</button>
     <button class="tab" data-tab="review">Review missed <span class="badge" id="missed-count">0</span></button>
-    <button class="tab" data-tab="mock">Mock exam</button>
+    <button class="tab" data-tab="mock">Mock final</button>
+    <button class="tab" data-tab="mymid">My midterm</button>
     <button class="tab" data-tab="sample">Sample midterm</button>
     <button class="tab" data-tab="cheat">Cheat sheet</button>
     <button class="tab" data-tab="stats">Stats</button>
@@ -172,9 +174,16 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </div></section>
 
 <section class="view" id="view-mock" hidden>
-  <div class="intro"><h2>Mock midterm</h2><p>33 multiple-choice questions, drawn in roughly the same topic mix as the professor's sample midterm (heavy on mosaic/categorical, parallel coordinates, histograms, boxplots and ggplot2 grammar). Randomized questions get fresh numbers and plots every time. 75-minute timer, like the real exam. Nothing is graded until you submit.</p>
-  <button class="btn primary" id="mock-start">Start mock exam</button></div>
+  <div class="intro"><h2>Mock final</h2><p>33 multiple-choice questions with a 75-minute timer, the same format as the midterm. The final is cumulative but <b>weighted toward the second half of the course</b> (Prof. Robbins on Ed, Nov 23), so about 25 questions come from post-midterm topics: alluvial plots, color, biplots/PCA, maps, time series, missing data, logistic regression, PDP/ICE and Shapley values. The other 8 review first-half topics. Nothing is graded until you submit.</p>
+  <button class="btn primary" id="mock-start">Start mock final</button></div>
   <div id="mock-body"></div>
+</section>
+
+<section class="view" id="view-mymid" hidden>
+  <div class="intro"><h2>Your midterm: what to fix</h2><p>You scored <b>70/100</b> on Version B (class median 76). These are the <b>10 questions Gradescope marked wrong</b>, re-asked with the correct answer and why your answer was tempting. The last card is your own Q33. It got full credit, but the code in it would not do what you intended. Each card shows what you wrote on Oct 20.</p>
+  <p class="muted">Patterns in the misses: reading <b>spread</b> from boxplots (Q5, Q22), <b>which way tails bend</b> on QQ plots (Q25), <b>what a test or statistic can and cannot tell you</b> (Q16, Q32), and <b>proportions vs. counts</b> in categorical comparisons (Q1, Q3).</p>
+  <button class="btn primary" id="mymid-start">Start review</button></div>
+  <div id="mymid-body"></div>
 </section>
 
 <section class="view" id="view-sample" hidden>
@@ -187,6 +196,75 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <section class="view" id="view-cheat" hidden>
   <div class="intro"><h2>High-yield cheat sheet</h2><p class="muted">The exam is closed book. These are the rules the questions keep testing, pulled from the slides, lectures, Ed posts and the sample key.</p></div>
   <div class="cheat">
+  <h2 class="cheat-divider">After the midterm (most of the final)</h2>
+  <section><h3>Alluvial plots (ggalluvial)</h3><ul>
+    <li><b>Axes</b> = categorical variables; <b>strata</b> = category blocks on an axis; <b>alluvia</b> = paths across axes; <b>lodes</b> = one alluvium's piece inside one stratum (lodes = alluvia × axes).</li>
+    <li>Stratum height = sum of y through it (same as a bar chart). Ribbons add the joint info: which categories connect, and how many.</li>
+    <li><b>Wide (alluvia) form</b>: <code>aes(axis1 = A, axis2 = B, y = Freq)</code>. <b>Long (lodes) form</b>: <code>aes(x, stratum, alluvium, y)</code>; convert with <code>to_lodes_form(df, axes = 1:2)</code>. Lodes form handles alluvia that stop partway.</li>
+    <li><code>geom_alluvium()</code> = one continuous ribbon per case across all axes (traceable). <code>geom_flow()</code> = separate flows between adjacent axes only (cleaner, not traceable).</li>
+    <li>Labels: <code>geom_text(stat = "stratum", aes(label = after_stat(stratum)))</code>. <code>geom_alluvium(aes(fill = Class1))</code> colors ribbons by the first axis; <code>geom_stratum(fill = NA)</code> lets colors show through.</li>
+    <li>Chi-square: expected = row total × col total / N; df = (r − 1)(c − 1). Mosaic residual shading = cells far above/below expected.</li></ul></section>
+  <section><h3>Color &amp; palettes</h3><ul>
+    <li><b>Sequential</b> = ordered magnitudes (incl. ordinal categories); <b>diverging</b> = meaningful center (0, no change, neutral); <b>qualitative</b> = nominal categories.</li>
+    <li>Defaults: numeric → blue gradient (dark low, light high); factor → hue palette; ordered factor → viridis.</li>
+    <li>Brewer: <code>_brewer()</code> discrete, <code>_distiller()</code> continuous (default direction = −1 makes high values light), <code>_fermenter()</code> binned.</li>
+    <li><code>scale_color_gradient2(low, mid, high, midpoint = )</code>: default midpoint is <b>0</b>. <code>scale_fill_*</code> for bars/areas, <code>scale_color_*</code> for points/lines — wrong one = no effect.</li>
+    <li>Perceptually uniform (viridis, magma, cividis): equal data steps look equal. Rainbow is not: false boundaries, no natural order.</li>
+    <li>Color-blind safe: Okabe-Ito (<code>ggthemes::scale_color_colorblind()</code>), viridis, direct labels; avoid red vs green.</li>
+    <li>Too many colors: highlight a few, grey the rest, or facet. Same color per category across plots: named vector + <code>scale_fill_manual(values = )</code>.</li>
+    <li>Gelman &amp; Fung ladder of abstraction: concrete data → averages/models → subgroups → parameters varying. Patterns among state averages can differ from patterns within states.</li></ul></section>
+  <section><h3>Biplots &amp; PCA</h3><ul>
+    <li>Points = scores (<code>pca$x</code>, one per observation); arrows = loadings (<code>pca$rotation</code>, one per variable).</li>
+    <li>Proportion of variance = PC variance / total. With <code>scale. = TRUE</code>, total = number of variables (3.44 / 6 = 57%). <code>summary()</code> shows SDs: square them first.</li>
+    <li>Angle between arrows ≈ correlation: small angle = strong +, 90° = none, 180° = strong −. Trust it only for long arrows.</li>
+    <li>Standardized data: a <b>short arrow = poorly shown by PC1–PC2</b>, not small variance.</li>
+    <li>Read a value by projecting the point <b>perpendicularly</b> onto the arrow's line (not "closest to the tip"). Origin = the mean; negative side = below average.</li>
+    <li><code>draw_biplot(df, key_axis = "var")</code> adds a calibrated axis in original units; values are approximate. PC signs are arbitrary (plot may be mirrored); variance and angles don't change.</li>
+    <li>Two standardized variables: PC1 explains (1 + |r|)/2 (r = 0.9 → 95%).</li></ul></section>
+  <section><h3>Spatial data &amp; maps</h3><ul>
+    <li>Map only when geography matters. Big empty areas dominate the ink → cartograms, statebins, geofacet. Normalize counts (per capita) or you just map population.</li>
+    <li>Breaks: <b>equal-interval</b> (skewed data → most areas in lightest class); <b>quantile</b> (equal counts per class, unequal widths); <b>Jenks</b> (breaks fall in natural gaps; odd numbers).</li>
+    <li>Diverging palette with breaks symmetric around a meaningful midpoint. Percent change = (new − old) / <b>old</b>.</li>
+    <li>tmap v4: <code>tm_shape(x) + tm_polygons(fill = "var", fill.scale = tm_scale_intervals(style = "quantile"))</code>; <code>tm_borders()</code> = outlines only; <code>tm_facets_wrap(by = )</code> needs long data.</li>
+    <li>sf: geometry column + CRS. <code>left_join(sf_object, data)</code> (sf first) keeps the sf class; keys must be the same type; <code>st_transform()</code> reprojects.</li>
+    <li><b>x = longitude, y = latitude.</b> Negative longitude = west (NYC ≈ 40.8, −73.96). Many points → density, not pins.</li></ul></section>
+  <section><h3>Time series &amp; dates</h3><ul>
+    <li>Look for trend, seasonal (fixed calendar period), cyclical (irregular length), noise, gaps, outliers. Lines, not stacked bars for rates.</li>
+    <li>Loess <code>span</code> = fraction of data in each local fit (default .75): small = wiggly, large = smooth. Too-small span → trend absorbs the cycles.</li>
+    <li>Index to 100: <code>group_by(series)</code> then 100 × value / value[1]. 158 = 58% above its own start. Forget group_by → everything divided by the first row overall.</li>
+    <li>Gaps: add points, or insert missing dates as NA so <code>geom_line</code> breaks. geom_line connects in x order; geom_path in row order.</li>
+    <li>lubridate: <code>wday()</code> Sunday = 1; <code>month(x, label = TRUE)</code> = ordered factor; <code>ymd/mdy/dmy</code>; <code>floor_date(x, "month")</code>.</li>
+    <li><code>scale_x_date(date_breaks = "1 month", date_labels = "%b")</code>: %a weekday, %b month, %d day, %Y 4-digit, %y 2-digit year. Compare dates as Date, never as text.</li>
+    <li>Holidays break weekly patterns (Christmas week box office).</li></ul></section>
+  <section><h3>Missing data (deck 24)</h3><ul>
+    <li>Column patterns: <code>colSums(is.na(df))</code>; row patterns: <code>rowSums</code>. Do NAs travel together? Do values elsewhere (e.g. borough) predict missingness?</li>
+    <li><code>drop_na()</code> keeps complete cases only: one all-NA column → 0 rows left.</li>
+    <li>Heatmap with <code>geom_tile</code>: standardize each variable first or big-valued columns dominate the color; <code>na.value = "black"</code>.</li>
+    <li><code>redav::plot_missing</code>: each row = one missing pattern, sorted by frequency; top bars = NAs per variable; right bars = rows per pattern; the complete-cases row is labeled.</li>
+    <li><code>mi</code>: "pattern of B is a subset of A" = whenever B is missing, A is too.</li>
+    <li><code>read.csv(na.strings = "s")</code> turns suppression codes into NA. NYC SAT: ~16% of schools missing all scores together; dropping them can bias borough comparisons.</li></ul></section>
+  <section><h3>Logistic regression</h3><ul>
+    <li>Linear in <b>log odds</b>: log(p / (1 − p)) = b0 + b1·x. O-rings: 15.04 − 0.232 × temp. A coefficient = change in log odds, not probability.</li>
+    <li><b>exp(b1) = odds ratio.</b> exp(−0.232) ≈ 0.79: each extra degree multiplies the odds of failure by 0.79 (≈ 21% lower odds).</li>
+    <li>p = 0.5 ↔ odds = 1 ↔ log odds = 0 (O-rings: about 64.8°F). Probability changes fastest near p = 0.5.</li>
+    <li>Why not lm: predictions outside [0, 1]. Fit: <code>glm(y ~ x, family = "binomial")</code> (without family it's just lm).</li>
+    <li><code>predict()</code> gives log odds by default; <code>type = "response"</code> gives probabilities.</li>
+    <li>McFadden R² = 1 − D / D0: 0 = null model (everyone gets the overall rate), 0.2–0.4 = strong fit. Not comparable to OLS R².</li></ul></section>
+  <section><h3>PDP &amp; ICE</h3><ul>
+    <li><b>PDP</b>: set the feature to each grid value in every row, predict, average. The model is never refit. y-axis = average prediction, not observed y.</li>
+    <li><code>pdp::partial(rf, pred.var = "crim")</code>: default grid = up to 51 evenly spaced values; <code>quantiles = TRUE</code> uses data quantiles.</li>
+    <li>Assumes the feature isn't correlated with others; otherwise it averages over impossible combos (6-ft person at 100 lb). Add a rug; two-feature PDPs use <code>chull = TRUE</code>.</li>
+    <li>Loess on raw data = how variables move together; PDP = the model's dependence on one feature (crim: loess drop ≈ 17, PDP ≈ 3).</li>
+    <li><b>ICE</b> = one curve per observation (local); PDP = their average (global). A flat PDP can hide opposite effects (the X shape).</li>
+    <li><b>Centered ICE</b>: every curve shifted to start at 0 at the left of the grid, so shape differences show. Parallel ICE curves = no interaction.</li></ul></section>
+  <section><h3>Shapley values (SHAP)</h3><ul>
+    <li>Features = players, prediction = payout. Shapley value = a feature's average marginal contribution over all join orders.</li>
+    <li><b>Efficiency</b>: values add up to prediction − average prediction (Dawson: 6.68 = 5.92 + 0.76). Baseline = <code>mean(predict(model))</code>, not an intercept.</li>
+    <li>Other properties: symmetry (equal contributors get equal shares), dummy (never changes payout → 0), additivity.</li>
+    <li>Exact = 2^p coalitions → approximate: permutation sampling (<code>fastshap</code>, larger <code>nsim</code> = more stable), kernelSHAP, tree SHAP.</li>
+    <li>Permutation step: features before j come from x, from j on come from a random row z; contribution = f(with x's j) − f(with z's j), averaged.</li>
+    <li>Local, not causal. Global importance = mean(|SHAP|) (no direction). Not the same as dropping the feature and retraining.</li></ul></section>
+  <h2 class="cheat-divider">Before the midterm (your weak spots)</h2>
   <section><h3>ggplot2 grammar</h3><ul>
     <li>Layer = <b>geom + aes mapping + data + stat + position</b>.</li>
     <li>Building blocks: Layers (unlimited), Scales (<b>one per aesthetic mapping</b>), Coord (one), Facet (one), Theme (one, sort of).</li>
